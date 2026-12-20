@@ -308,8 +308,8 @@ document.querySelectorAll('.q button').forEach(b=>b.onclick=()=>b.parentElement.
 document.querySelectorAll('[data-pkg]').forEach(a=>a.addEventListener('click',()=>{const s=document.getElementById('fp');if([...s.options].some(o=>o.value==a.dataset.pkg))s.value=a.dataset.pkg}));
 document.getElementById('yr').textContent=new Date().getFullYear();
 // ====== CONFIG: plotësoni këto 3 vlera ======
-const SUPABASE_URL='PASTE_YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY='PASTE_YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL='https://jgqshmzblcknvksymsdu.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_Vv2KCQYXnnB3at3IuYIg_w_l8322yQu';
 const WEB3FORMS_KEY='PASTE_YOUR_WEB3FORMS_KEY';
 // ============================================
 const F=document.getElementById('f');
@@ -321,7 +321,7 @@ F.addEventListener('submit',async e=>{
  if(!lead.name||!lead.contact||!lead.message){ferr.textContent='Ju lutem plotësoni emrin, kontaktin dhe mesazhin.';ferr.style.display='block';return}
  send.disabled=true; send.textContent='DUKE DËRGUAR...';
  let saved=false, mailed=false;
- try{const r=await fetch(SUPABASE_URL+'/rest/v1/leads',{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(lead)});saved=r.ok}catch(_){}
+ try{const r=await fetch(SUPABASE_URL+'/rest/v1/leads',{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(lead)});saved=r.ok}catch(_){}
  try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({access_key:WEB3FORMS_KEY,subject:'Kërkesë e re nga '+lead.name+' – G Web Studio',from_name:'G Web Studio Website',Emri:lead.name,Kontakti:lead.contact,Biznesi:lead.business||'-',Paketa:lead.package||'-',Mesazhi:lead.message})});mailed=r.ok}catch(_){}
  if(saved||mailed){F.reset();fok.style.display='block';send.textContent='U DËRGUA ✓';}
  else{ferr.textContent='Diçka shkoi keq. Ju lutem na shkruani në Instagram ose me email.';ferr.style.display='block';send.disabled=false;send.textContent='DËRGO KËRKESËN →';}

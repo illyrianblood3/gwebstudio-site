@@ -63,8 +63,8 @@ input:focus,select:focus{border-color:var(--blue2)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ====== CONFIG: të njëjtat vlera si në index.html ======
-const SUPABASE_URL='PASTE_YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY='PASTE_YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL='https://jgqshmzblcknvksymsdu.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_Vv2KCQYXnnB3at3IuYIg_w_l8322yQu';
 // =======================================================
 let sb;try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY)}catch(e){document.body.innerHTML='<p style="padding:40px;font-family:sans-serif;color:#fff">Admin nuk është konfiguruar ende: vendosni SUPABASE_URL dhe SUPABASE_ANON_KEY në admin.html.</p>';throw e}
 const $=id=>document.getElementById(id);

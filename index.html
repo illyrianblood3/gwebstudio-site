@@ -285,17 +285,19 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:2
    </div>
   </div>
   <form id="f" novalidate>
-   <div class="row2"><div><label>EMRI</label><input id="fn" placeholder="Emri juaj"></div><div><label>BIZNESI</label><input id="fb" placeholder="P.sh. restorant, sallon"></div></div>
-   <div><label>PAKETA (OPSIONALE)</label><select id="fp"><option value="">Zgjidhni një paketë</option><option value="Starter">Starter · 120€</option><option value="Business">Business · 220€</option><option value="E-commerce">E-commerce · 250€</option><option value="Premium">Premium · 300€</option><option>Website biznesi</option><option>Sistem rezervimi</option><option>AI Chatbot</option><option>Redesign</option><option>Mirëmbajtje</option><option>Projekt me porosi</option></select></div>
-   <div><label>MESAZHI</label><textarea id="fm" placeholder="Na tregoni shkurt çfarë ju duhet..."></textarea></div>
-   <div class="err" id="ferr">Ju lutem shkruani emrin dhe mesazhin.</div>
-   <div class="fbtns"><button type="button" class="btn btn-p" id="sIG">DËRGO NË INSTAGRAM</button><button type="button" class="btn btn-g" id="sEM">DËRGO ME EMAIL</button></div>
-   <div class="ok" id="fok">✓ Mesazhi u kopjua. Ngjiteni në DM në Instagram.</div>
+   <div class="row2"><div><label>EMRI *</label><input id="fn" placeholder="Emri juaj" autocomplete="name"></div><div><label>EMAIL OSE WHATSAPP *</label><input id="fc" placeholder="email@... ose +355..." autocomplete="email"></div></div>
+   <div class="row2"><div><label>BIZNESI</label><input id="fb" placeholder="P.sh. restorant, sallon"></div><div><label>PAKETA</label><select id="fp"><option value="">Zgjidhni (opsionale)</option><option value="Starter">Starter · 120€</option><option value="Business">Business · 220€</option><option value="E-commerce">E-commerce · 250€</option><option value="Premium">Premium · 300€</option><option>Website biznesi</option><option>Sistem rezervimi</option><option>AI Chatbot</option><option>Redesign</option><option>Mirëmbajtje</option><option>Projekt me porosi</option></select></div></div>
+   <div><label>MESAZHI *</label><textarea id="fm" placeholder="Na tregoni shkurt çfarë ju duhet..."></textarea></div>
+   <input type="text" id="hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0" aria-hidden="true">
+   <div class="err" id="ferr">Ju lutem plotësoni emrin, kontaktin dhe mesazhin.</div>
+   <button type="submit" class="btn btn-p" id="send" style="justify-content:center">DËRGO KËRKESËN →</button>
+   <div class="ok" id="fok">✓ Faleminderit! Kërkesa u dërgua. Do t'ju kontaktojmë së shpejti.</div>
+   <a href="https://ig.me/m/gwebstudio.dev" target="_blank" rel="noopener" style="text-align:center;font-size:13px;color:#9fb0d8">Ose na shkruani direkt në Instagram →</a>
   </form>
  </div>
 </div></section>
 
-<footer><div class="wrap"><span>© <span id="yr"></span> G WEB STUDIO. ALL RIGHTS RESERVED.</span><span>DESIGNED TO MAKE AN IMPACT</span><span><a href="https://instagram.com/gwebstudio.dev" target="_blank" rel="noopener">INSTAGRAM</a> · <a href="mailto:ghwebsupport@gmail.com">EMAIL</a></span></div></footer>
+<footer><div class="wrap"><span><a href="admin.html" style="color:inherit;cursor:default">©</a> <span id="yr"></span> G WEB STUDIO. ALL RIGHTS RESERVED.</span><span>DESIGNED TO MAKE AN IMPACT</span><span><a href="https://instagram.com/gwebstudio.dev" target="_blank" rel="noopener">INSTAGRAM</a> · <a href="mailto:ghwebsupport@gmail.com">EMAIL</a></span></div></footer>
 
 <script>
 const nav=document.getElementById('nav');addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>30));
@@ -303,14 +305,27 @@ const links=document.getElementById('links');document.getElementById('burger').o
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 document.querySelectorAll('.q button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
-document.querySelectorAll('[data-pkg]').forEach(a=>a.addEventListener('click',()=>{document.getElementById('fp').value=a.dataset.pkg}));
+document.querySelectorAll('[data-pkg]').forEach(a=>a.addEventListener('click',()=>{const s=document.getElementById('fp');if([...s.options].some(o=>o.value==a.dataset.pkg))s.value=a.dataset.pkg}));
 document.getElementById('yr').textContent=new Date().getFullYear();
-function msg(){const n=fn.value.trim(),b=fb.value.trim(),p=fp.value,m=fm.value.trim();
- if(!n||!m){ferr.style.display='block';return null}ferr.style.display='none';
- return `Përshëndetje G Web Studio!\nEmri: ${n}${b?'\nBiznesi: '+b:''}${p?'\nPaketa: '+p:''}\n\n${m}`}
-[fn,fm].forEach(el=>el.addEventListener('input',()=>ferr.style.display='none'));
-sIG.onclick=async()=>{const t=msg();if(!t)return;try{await navigator.clipboard.writeText(t)}catch(e){}fok.style.display='block';window.open('https://ig.me/m/gwebstudio.dev','_blank')};
-sEM.onclick=()=>{const t=msg();if(!t)return;location.href='mailto:ghwebsupport@gmail.com?subject='+encodeURIComponent('Projekt i ri: '+(fb.value||fn.value))+'&body='+encodeURIComponent(t)};
+// ====== CONFIG: plotësoni këto 3 vlera ======
+const SUPABASE_URL='PASTE_YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY='PASTE_YOUR_SUPABASE_ANON_KEY';
+const WEB3FORMS_KEY='PASTE_YOUR_WEB3FORMS_KEY';
+// ============================================
+const F=document.getElementById('f');
+[fn,fc,fm].forEach(el=>el.addEventListener('input',()=>ferr.style.display='none'));
+F.addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(hp.value) return; // bot
+ const lead={name:fn.value.trim(),contact:fc.value.trim(),business:fb.value.trim()||null,package:fp.value||null,message:fm.value.trim()};
+ if(!lead.name||!lead.contact||!lead.message){ferr.textContent='Ju lutem plotësoni emrin, kontaktin dhe mesazhin.';ferr.style.display='block';return}
+ send.disabled=true; send.textContent='DUKE DËRGUAR...';
+ let saved=false, mailed=false;
+ try{const r=await fetch(SUPABASE_URL+'/rest/v1/leads',{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(lead)});saved=r.ok}catch(_){}
+ try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({access_key:WEB3FORMS_KEY,subject:'Kërkesë e re nga '+lead.name+' – G Web Studio',from_name:'G Web Studio Website',Emri:lead.name,Kontakti:lead.contact,Biznesi:lead.business||'-',Paketa:lead.package||'-',Mesazhi:lead.message})});mailed=r.ok}catch(_){}
+ if(saved||mailed){F.reset();fok.style.display='block';send.textContent='U DËRGUA ✓';}
+ else{ferr.textContent='Diçka shkoi keq. Ju lutem na shkruani në Instagram ose me email.';ferr.style.display='block';send.disabled=false;send.textContent='DËRGO KËRKESËN →';}
+});
 </script>
 </body>
 </html>
